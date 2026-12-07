@@ -126,16 +126,23 @@ def priority_urls(repo: str) -> list[str]:
       that actually rank for city+trade queries
     - the vacancy cluster: /vacatures (hub), /vacatures/{trade} landing pages and
       every live posting, for nl and ru only.
-    Trade pages are checked in all three locales. ru used to be noindexed and
-    excluded from the sitemap; it is now indexable for these pages, so their
-    indexation has to be tracked too. The vacancy cluster is nl+ru by design
-    (fr vacancy pages fall back to Dutch and stay noindexed).
+
+    Trade pages are tracked for nl and fr ONLY. The ru /diensten pages carry
+    `<meta name="robots" content="noindex">` by an explicit decision on the site
+    (commit 71d12ba, "ru trade pages noindex") and are removed from its sitemap,
+    so Google is being told to ignore them: listing them here made roughly a
+    third of the "stuck" count permanently unfixable and buried the URLs that
+    could actually move. ru is still tracked for the vacancy cluster, which is
+    indexable (fr vacancy pages fall back to Dutch and are noindexed).
+
+    If ru trade pages are made indexable again (the site code documents how),
+    add "ru" back to the trade loop — and to the sitemap there.
     """
     trades, cities = parse_flagships(repo)
     job_slugs, job_ids = parse_vacancies(repo)
 
     urls = [f"{BASE}/nl/werkgevers"]
-    for lang in ("nl", "fr", "ru"):
+    for lang in ("nl", "fr"):
         for t in sorted(trades):
             urls.append(f"{BASE}/{lang}/diensten/onderaannemer-{t}")
         for c in sorted(cities):

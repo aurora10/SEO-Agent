@@ -233,7 +233,7 @@ failure emails you. Logs: `docker compose logs -f`.
 
 Google has **no API for "Request Indexing"**: the Search Console API can only
 *inspect* whether a URL is indexed, and the button in the UI is limited to about
-10 URLs/day. So 115 URLs cannot be requested programmatically — but requesting
+10 URLs/day. So 85 URLs cannot be requested programmatically — but requesting
 them individually is also the least valuable lever. What actually gets pages
 indexed is a fresh sitemap plus internal links; both are handled here.
 
@@ -242,7 +242,7 @@ Automated on the schedule:
 | Job | What it does | Your action |
 |---|---|---|
 | `submit_sitemap` (monthly, 1st 07:30) | Resubmits `sitemap.xml` and reports what Google last downloaded, plus any sitemap errors, and prunes page URLs wrongly registered as sitemaps | none |
-| `gsc_monitor` (weekly, Mon 06:30) | Inspects all 115 priority URLs, tracks **how long** each has been unindexed, and writes `reports/gsc-request-indexing.txt` | none |
+| `gsc_monitor` (weekly, Mon 06:30) | Inspects all 85 priority URLs, tracks **how long** each has been unindexed, and writes `reports/gsc-request-indexing.txt` | none |
 | `collect_gsc` (daily 06:05) | Search-analytics history, so ranking effects are measurable | none |
 
 The only manual step left is nudging URLs that stay unindexed for weeks. The
@@ -304,10 +304,12 @@ python src/publish_drafts.py --config config.yaml --repo /path/to/constructief  
 - hreflang alternates are reciprocal on trade pages: `nl`, `fr`, `ru`,
   `x-default`. Non-indexed copies (thin city pages, ru city pages) declare only
   `x-default` -> the nl version.
-- The weekly `gsc_monitor` inspects **115 URLs**: nl/fr/ru x trade and trade x city,
+- The weekly `gsc_monitor` inspects **85 URLs**: nl/fr x trade and trade x city,
   `/nl/werkgevers`, and the vacancy cluster (`/vacatures` hub, the five
   `/vacatures/{trade}` landings and every live posting, nl + ru — fr vacancy pages
-  are noindexed by design). Trade slugs and job ids are read from the site data,
+  are noindexed by design). The ru /diensten pages are deliberately absent: the
+  site marks them `noindex` (see its `[slug]/page.tsx`), so tracking their
+  indexation only produced permanently "stuck" URLs that buried the real ones. Trade slugs and job ids are read from the site data,
   so the list maintains itself as postings come and go.
 
 ## Troubleshooting
